@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Colby's Gameplan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-display: 'Chakra Petch', 'Inter', sans-serif;
+      --bg-canvas: #091d12;
+      --bg-surface: #0f2c1c;
+      --bg-surface-alt: #163d28;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --border-color: rgba(186, 150, 83, 0.35);
+      --accent-primary: #007a33;
+      --accent-secondary: #ba9653;
+      --accent-warn: #f59e0b;
+      --accent-success: #22c55e;
+      --accent-danger: #ef4444;
+    }
+
+    body[data-theme="clean"] {
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-display: 'Inter', system-ui, -apple-system, sans-serif;
+      --bg-canvas: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f8fafc;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border-color: #cbd5e1;
+      --accent-primary: #2563eb;
+      --accent-secondary: #0f766e;
+      --accent-warn: #d97706;
+      --accent-success: #16a34a;
+      --accent-danger: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Famous TD Garden parquet floor for Celtics theme */
+    body[data-theme="celtics"] {
+      background-color: #b87e3c;
+      background-image:
+        linear-gradient(rgba(14, 41, 24, 0.34), rgba(14, 41, 24, 0.42)),
+        url("https://mobileimages.lowes.com/productimages/5535f618-3ab6-4bbb-83dc-ff4288b43ca5/14145003.jpg");
+      background-size: 260px 260px;
+      background-repeat: repeat;
+      background-attachment: fixed;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 1.25rem;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+    }
+
+    body[data-theme="celtics"] .surface-card {
+      background-color: rgba(11, 36, 22, 0.92);
+      backdrop-filter: blur(6px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+    }
+
+    .surface-sub {
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+    }
+
+    body[data-theme="celtics"] .surface-sub {
+      background-color: rgba(21, 61, 38, 0.88);
+    }
+
+    /* Stadium scoreboard styling */
+    .scoreboard-bezel {
+      background: linear-gradient(160deg, #102a1b 0%, #07140d 55%, #112d1d 100%);
+      border: 3px solid #ba9653;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), inset 0 0 0 2px rgba(0, 122, 51, 0.65);
+    }
+
+    .led-readout {
+      font-family: var(--font-display);
+      background-color: #050d08;
+      border: 1px solid rgba(186, 150, 83, 0.45);
+      color: #facc15;
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.35);
+    }
+
+    /* Drag & drop task styling */
+    .task-card {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .task-card.dragging {
+      opacity: 0.55;
+      transform: scale(1.015);
+      border-color: var(--accent-secondary) !important;
+      z-index: 20;
+    }
+
+    .task-card.drag-over {
+      border-top: 4px solid #facc15 !important;
+    }
+
+    .drag-handle {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Modal scroll container for tablets and small screens */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 44rem;
+      max-height: 92dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: 1.5rem;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 2px solid var(--border-color);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-scroll-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    /* Toast banner */
+    #toastBanner {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(120%);
+      z-index: 80;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #toastBanner.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body data-theme="celtics">
+  <!-- Main App Shell -->
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- Top Header Banner -->
+    <header class="surface-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <!-- Celtics Logo (with clean fallback if offline) -->
+        <div id="celticsLogoWrap" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl p-1.5 flex items-center justify-center shrink-0"
+          style="background: radial-gradient(circle at 30% 30%, #165b33, #072212); border: 2px solid #ba9653;">
+          <img
+            id="celticsHeaderLogo"
+            src="https://thumb.wikimedia.org/wikipedia/en/thumb/8/8f/Boston_Celtics.svg/1280px-Boston_Celtics.svg.png"
+            alt="Boston Celtics Logo"
+            class="w-full h-full object-contain"
+            onerror="handleLogoFallback(this)"
+          />
+        </div>
+
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 id="appMainTitle" class="font-display font-bold text-2xl sm:text-3xl tracking-wide uppercase truncate">
+              Colby's Gameplan
+            </h1>
+            <span id="liveClockPill" class="px-2.5 py-0.5 rounded-full text-xs font-bold surface-sub"></span>
+          </div>
+          <p id="appSubtitle" class="text-xs sm:text-sm mt-0.5" style="color: var(--text-secondary);">
+            Daily routines, step-by-step sub-tasks, timers &amp; decision practice • Auto-resets at 11:59 PM
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+        <button type="button" onclick="openDecisionCoach()"
+          class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5 shadow cursor-pointer transition hover:brightness-110"
+          style="background-color: var(--accent-primary); border: 1px solid rgba(255,255,255,0.18);">
+          <span>🧠</span>
+          <span>Decision Coach</span>
+        </button>
+
+        <button type="button" onclick="openTaskModal()"
+          class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-950 flex items-center gap-1.5 shadow cursor-pointer transition hover:brightness-105"
+          style="background-color: #facc15;">
+          <span>＋</span>
+          <span>Add Task</span>
+        </button>
+
+        <button type="button" onclick="openHistoryModal()"
+          class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold surface-sub flex items-center gap-1.5 cursor-pointer transition hover:opacity-90">
+          <span>📊</span>
+          <span>History</span>
+        </button>
+
+        <button type="button" onclick="openSettingsModal()"
+          class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold surface-sub flex items-center gap-1.5 cursor-pointer transition hover:opacity-90">
+          <span>⚙️</span>
+          <span>Settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scoreboard / Daily Progress Section -->
+    <section id="scoreboardSection" class="scoreboard-bezel rounded-3xl p-4 sm:p-6 text-white">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-amber-400/25">
+        <div class="flex items-center gap-3">
+          <img
+            id="scoreboardCrestImg"
+            src="https://thumb.wikimedia.org/wikipedia/en/thumb/8/8f/Boston_Celtics.svg/1280px-Boston_Celtics.svg.png"
+            alt="Celtics Crest"
+            class="w-11 h-11 object-contain rounded-lg bg-emerald-950/80 p-1 border border-amber-400/40"
+            onerror="handleLogoFallback(this)"
+          />
+          <div>
+            <div class="text-[11px] font-extrabold tracking-[0.2em] uppercase text-amber-300/90">
+              LIVE DAILY TRACKER
+            </div>
+            <h2 id="scoreboardTitle" class="font-display font-bold text-xl sm:text-2xl tracking-wider uppercase">
+              SCOREBOARD
+            </h2>
+          </div>
+        </div>
+
+        <!-- Digital LED Readouts -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <div class="led-readout rounded-xl px-3 py-2 text-center">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200/80">DONE</div>
+            <div id="ledCompletedCount" class="text-lg sm:text-2xl font-bold leading-tight">0 / 0</div>
+          </div>
+          <div class="led-readout rounded-xl px-3 py-2 text-center">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200/80">COMPLETION</div>
+            <div id="ledPercent" class="text-lg sm:text-2xl font-bold leading-tight">0%</div>
+          </div>
+          <div class="led-readout rounded-xl px-3 py-2 text-center">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200/80">ACTIVE BLOCK</div>
+            <div id="ledActiveBlock" class="text-sm sm:text-base font-bold leading-tight pt-1 truncate">MORNING</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overall Progress Bar -->
+      <div class="mt-4">
+        <div class="w-full h-3.5 rounded-full bg-black/55 overflow-hidden border border-amber-400/30">
+          <div id="overallProgressBar" class="h-full transition-all duration-300 rounded-full"
+            style="width: 0%; background: linear-gradient(90deg, #16a34a, #facc15);"></div>
+        </div>
+      </div>
+
+      <!-- 5 Parts of the Day Progress Cards -->
+      <div id="blockProgressGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3 mt-4"></div>
+    </section>
+
+    <!-- Routine Block Selector & Filter Bar -->
+    <section class="surface-card p-3.5 sm:p-4 space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="routineTabs" class="flex flex-wrap gap-1.5 sm:gap-2"></div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="viewModeTodayBtn" onclick="setViewMode('today')"
+            class="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition">
+            Today's List
+          </button>
+          <button type="button" id="viewModeAllBtn" onclick="setViewMode('all')"
+            class="px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition">
+            Weekly Schedule
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t text-xs"
+        style="border-color: var(--border-color); color: var(--text-secondary);">
+        <div id="activeRoutineMeta" class="font-semibold"></div>
+        <div class="font-medium">💡 Tip: Drag the <span class="font-bold">⋮⋮</span> handle to reorder tasks</div>
+      </div>
+    </section>
+
+    <!-- Checklist Container -->
+    <main id="taskListContainer" class="space-y-3.5"></main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBanner" class="px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold text-white shadow-xl"
+    style="background-color: #0f172a; border: 1px solid rgba(250, 204, 21, 0.5);">
+  </div>
+
+  <!-- Add / Edit Task Modal -->
+  <div id="taskModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="modal-panel">
+      <div class="px-5 py-4 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-color);">
+        <h3 id="taskModalTitle" class="font-display font-bold text-xl uppercase">Add Task</h3>
+        <button type="button" onclick="closeTaskModal()" class="w-9 h-9 rounded-xl surface-sub font-bold cursor-pointer">✕</button>
+      </div>
+
+      <form id="taskForm" onsubmit="saveTaskFromForm(event)" class="modal-scroll-body px-5 py-4 space-y-4">
+        <input type="hidden" id="editTaskId" />
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">
+            Task Name *
+          </label>
+          <input id="taskTitleInput" type="text" required placeholder="e.g., Clean bedroom or Pack school iPad"
+            class="w-full px-3.5 py-2.5 rounded-xl text-sm font-medium surface-sub focus:outline-none" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">
+              Part of Day
+            </label>
+            <select id="taskBlockSelect" class="w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold surface-sub">
+              <option value="morning">Morning</option>
+              <option value="before_school">Before School (At Home)</option>
+              <option value="after_school">After School (At Home)</option>
+              <option value="evening">Evening</option>
+              <option value="bedtime">Bedtime</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">
+              Visual Timer (Minutes, 0 = none)
+            </label>
+            <input id="taskTimerMinutesInput" type="number" min="0" max="180" value="5"
+              class="w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold surface-sub" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider mb-1.5" style="color: var(--text-secondary);">
+            Schedule Type
+          </label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="p-3 rounded-xl surface-sub flex items-center gap-2 text-sm font-bold cursor-pointer">
+              <input type="radio" name="scheduleType" value="recurring" checked onchange="toggleDaysPicker()" />
+              <span>Recurring Weekly</span>
+            </label>
+            <label class="p-3 rounded-xl surface-sub flex items-center gap-2 text-sm font-bold cursor-pointer">
+              <input type="radio" name="scheduleType" value="one_time" onchange="toggleDaysPicker()" />
+              <span>One-Time Task</span>
+            </label>
+          </div>
+        </div>
+
+        <div id="recurringDaysSection">
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--text-secondary);">
+              Repeat on Days
+            </label>
+            <div class="flex gap-2 text-xs font-bold">
+              <button type="button" onclick="presetDays('weekdays')" class="underline cursor-pointer" style="color: var(--accent-secondary);">Weekdays</button>
+              <button type="button" onclick="presetDays('all')" class="underline cursor-pointer" style="color: var(--accent-secondary);">All Days</button>
+            </div>
+          </div>
+          <div id="daysCheckboxGroup" class="grid grid-cols-7 gap-1.5"></div>
+        </div>
+
+        <!-- Sub-tasks Builder -->
+        <div class="p-3.5 rounded-2xl surface-sub space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--text-secondary);">
+              Sub-Tasks (Step-by-Step)
+            </label>
+            <button type="button" onclick="addSubtaskRow('')"
+              class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-white cursor-pointer"
+              style="background-color: var(--accent-primary);">
+              ＋ Add Step
+            </button>
+          </div>
+          <div id="subtaskRowsContainer" class="space-y-2"></div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t" style="border-color: var(--border-color);">
+          <button type="button" onclick="closeTaskModal()" class="px-4 py-2.5 rounded-xl text-sm font-bold surface-sub cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-extrabold text-white cursor-pointer"
+            style="background-color: var(--accent-primary);">
+            Save Task
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Decision Coach Modal (Multiple Choice + Written AI-Checked Scenarios) -->
+  <div id="decisionCoachModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="coachModalTitle">
+    <div class="modal-panel">
+      <div class="px-5 py-4 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-color);">
+        <div>
+          <h3 id="coachModalTitle" class="font-display font-bold text-xl uppercase">🧠 Decision Coach</h3>
+          <p class="text-xs" style="color: var(--text-secondary);">Practice pausing before acting on impulse</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="shuffleCoachScenario()"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold surface-sub cursor-pointer">
+            🔀 Shuffle Scenario
+          </button>
+          <button type="button" onclick="closeDecisionCoach()"
+            class="w-9 h-9 rounded-xl surface-sub font-bold cursor-pointer">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div id="coachScrollBody" class="modal-scroll-body px-4 sm:px-6 py-4 space-y-4"></div>
+
+      <div class="px-5 py-3.5 border-t flex items-center justify-between gap-3 shrink-0" style="border-color: var(--border-color);">
+        <div id="coachFooterLeft"></div>
+        <button type="button" onclick="goNextCoachScenario()"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-white cursor-pointer"
+          style="background-color: var(--accent-primary);">
+          Next Scenario →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div id="historyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal-panel">
+      <div class="px-5 py-4 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-color);">
+        <h3 id="historyModalTitle" class="font-display font-bold text-xl uppercase">📊 Completion History</h3>
+        <button type="button" onclick="closeHistoryModal()" class="w-9 h-9 rounded-xl surface-sub font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="historyScrollBody" class="modal-scroll-body px-5 py-4 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-panel">
+      <div class="px-5 py-4 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-color);">
+        <h3 id="settingsModalTitle" class="font-display font-bold text-xl uppercase">⚙️ Settings</h3>
+        <button type="button" onclick="closeSettingsModal()" class="w-9 h-9 rounded-xl surface-sub font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="modal-scroll-body px-5 py-4 space-y-5">
+        <!-- Theme Selection -->
+        <div class="p-4 rounded-2xl surface-sub space-y-3">
+          <div class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--accent-secondary);">
+            Visual Theme
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" id="themeBtnCeltics" onclick="setTheme('celtics')"
+              class="p-3.5 rounded-xl text-left font-bold cursor-pointer transition border">
+              <div class="text-sm font-extrabold">☘️ Celtics Parquet</div>
+              <div class="text-xs mt-0.5 opacity-80">TD Garden parquet floor &amp; scoreboard</div>
+            </button>
+            <button type="button" id="themeBtnClean" onclick="setTheme('clean')"
+              class="p-3.5 rounded-xl text-left font-bold cursor-pointer transition border">
+              <div class="text-sm font-extrabold">📋 Clean Focus</div>
+              <div class="text-xs mt-0.5 opacity-80">Simple, calm checklist layout</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Daily Reset Info & Manual Reset -->
+        <div class="p-4 rounded-2xl surface-sub space-y-3">
+          <div class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--accent-secondary);">
+            Daily 11:59 PM Reset
+          </div>
+          <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-secondary);">
+            Every night at <strong>11:59 PM</strong>, completed one-time tasks are cleared, recurring tasks reset for the next day, and today's completion stats and timestamps are saved to History.
+          </p>
+          <div class="flex flex-wrap gap-2.5 pt-1">
+            <button type="button" onclick="performDailyReset(true)"
+              class="px-3.5 py-2 rounded-xl text-xs font-extrabold text-slate-950 cursor-pointer"
+              style="background-color: #facc15;">
+              Run Nightly Reset Now
+            </button>
+            <button type="button" onclick="restoreStarterTasks()"
+              class="px-3.5 py-2 rounded-xl text-xs font-extrabold surface-card cursor-pointer">
+              Restore Starter Routines
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & ROUTINE DEFINITIONS
+    // =========================================================================
+    const STORAGE_KEY = 'colbys_gameplan_state_v1';
+    const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+    const ROUTINE_BLOCKS = [
+      { id: 'morning', label: 'Morning', shortLed: 'Q1 • MORN', startMin: 5 * 60, endMin: 7 * 60 + 29 },
+      { id: 'before_school', label: 'Before School', shortLed: 'Q2 • PRE-SCH', startMin: 7 * 60 + 30, endMin: 9 * 60 + 29 },
+      { id: 'after_school', label: 'After School', shortLed: 'Q3 • AFT-SCH', startMin: 14 * 60 + 30, endMin: 17 * 60 + 29 },
+      { id: 'evening', label: 'Evening', shortLed: 'Q4 • EVE', startMin: 17 * 60 + 30, endMin: 20 * 60 + 29 },
+      { id: 'bedtime', label: 'Bedtime', shortLed: 'OT • BED', startMin: 20 * 60 + 30, endMin: 24 * 60 }
+    ];
+
+    const STARTER_TASKS = [
+      {
+        id: 't-1',
+        title: 'Use Bathroom & Wash Face',
+        block: 'morning',
+        scheduleType: 'recurring',
+        days: [0, 1, 2, 3, 4, 5, 6],
+        timerMinutes: 5,
+        completed: false,
+        completedAt: null,
+        subtasks: [
+          { id: 'st-1', title: 'Brush teeth for 2 minutes', done: false },
+          { id: 'st-2', title: 'Wash face & comb hair', done: false }
+        ]
+      },
+      {
+        id: 't-2',
+        title: 'Get Dressed for the Day',
+        block: 'morning',
+        scheduleType: 'recurring',
+        days: [0, 1, 2, 3, 4, 5, 6],
+        timerMinutes: 7,
+        completed: false,
+        completedAt: null,
+        subtasks: [
+          { id: 'st-3', title: 'Put on clean shirt, pants & socks', done: false },
+          { id: 'st-4', title: 'Put pajamas in laundry hamper', done: false }
+        ]
+      },
+      {
+        id: 't-3',
+        title: 'Eat Breakfast & Clear Plate',
+        block: 'before_school',
+        scheduleType: 'recurring',
+        days: [0, 1, 2, 3, 4, 5, 6],
+        timerMinutes: 15,
+        completed: false,
+        completedAt: null,
+        subtasks: [
+          { id: 'st-5', title: 'Eat breakfast without screen distractions', done: false },
+          { id: 'st-6', title: 'Put bowl/cup in sink or dishwasher', done: false }
+        ]
+      },
+      {
+        id: 't-4',
+        title: 'Pack Backpack & Charged School iPad',
+        block: 'before_school',
+        scheduleType: 'recurring',
+        days: [1, 2, 3, 4, 5],
+        timerMinutes: 6,
+        completed: false,
+        completedAt: null,
+        subtasks: [
+          { id: 'st-7', title: 'Put school iPad in protective case & backpack', done: false },
+          { id: 'st-8', title: 'Zip homework folder & grab water bottle', done: false }
+        ]
+      },
+      {
+        id: 't-5',
+        title: 'Unpack Bag & Dock School iPad',
+        block: 'after_school',
+        scheduleType: 'recurring',
+        days: [1, 2, 3, 4, 5],
+        timerMinutes: 5,
+        completed: false,
+        completedAt: null,
+        subtasks: [
+          { id: 'st-9', title: 'Put backpack in designated spot', done: false },
+          { id: 'st-10', title: 'Place school iPad in charging spot', done: false }
+        ]
+      },
+      {
+        id: 't-6',
+        title: 'Homework & School iPad Focus Sprint',
+        block: 'after_school',
+        scheduleType: 'recurring',
+        days: [1, 2, 3, 4, 5],
+        timerMinutes: 20,
+        completed: false,
+        completedAt: null,
+        subtasks: [
+          { id: 'st-11', title: 'Stay in school apps only (no YouTube or camera)', done: false },
+          { id: 'st-12', title: 'Finish assignments & check with adult', done: false }
+        ]
+      },
+      {
+        id: 't-7',
+        title: 'Clean Bedroom Reset',
+        block: 'evening',
+        scheduleType: 'recurring',
+        days: [0, 1, 2, 3, 4, 5, 6],
+        timerMinutes: 10,
+        completed: false,
+        completedAt: null,
+        subtasks: [
+          { id: 'st-13', title: 'Put laundry in laundry basket', done: false },
+          { id: 'st-14', title: 'Put books on bookshelf', done: false },
+          { id: 'st-15', title: 'Clear floor trash & stray items', done: false }
+        ]
+      },
+      {
+        id: 't-8',
+        title: 'Screens Off & Prep for Bed',
+        block: 'bedtime',
+        scheduleType: 'recurring',
+        days: [0, 1, 2, 3, 4, 5, 6],
+        timerMinutes: 10,
+        completed: false,
+        completedAt: null,
+        subtasks: [
+          { id: 'st-16', title: 'Turn off electronics & plug in at dock', done: false },
+          { id: 'st-17', title: 'Brush teeth, set alarm & get into bed', done: false }
+        ]
+      }
+    ];
+
+    // Decision-making & impulsivity scenarios for a 12-year-old
+    const COACH_SCENARIOS = [
+      {
+        id: 1,
+        type: 'choice',
+        category: 'Home Belongings',
+        title: "Dad's Tool or Gadget on the Counter",
+        situation: "You walk into the kitchen and see a cool gadget or tool belonging to Dad sitting on the counter. Nobody is in the room, and you feel a sudden urge to grab it and mess with it.",
+        choices: [
+          {
+            type: 'good',
+            text: 'Pause, leave it where it is, and ask Dad before touching it.',
+            outcome: 'Smart move! Asking first protects things that do not belong to you and builds trust at home.'
+          },
+          {
+            type: 'caution',
+            text: 'Pick it up just to look at it for 10 seconds, then put it back.',
+            outcome: 'Risky! Even quick grabs can lead to breaking something or getting in trouble for taking items without asking.'
+          },
+          {
+            type: 'bad',
+            text: 'Take it to your room right now without saying anything.',
+            outcome: 'Impulse trap. Taking things that belong to others without asking breaks trust and usually causes bigger consequences.'
+          }
+        ],
+        takeaway: "If it isn't yours or in your shared bin, pause for 3 seconds and ask before touching."
+      },
+      {
+        id: 2,
+        type: 'choice',
+        category: 'Electronics Rules',
+        title: 'Screen Time Is Over, But Your Game Is Mid-Match',
+        situation: "Your timer goes off and electronics rules say screens are done for the block. Your urge says 'just one more minute' while everyone else is busy.",
+        choices: [
+          {
+            type: 'good',
+            text: 'Save/close out right away and put the device in its spot.',
+            outcome: 'Great self-control! Stopping when asked keeps electronics privileges intact.'
+          },
+          {
+            type: 'caution',
+            text: 'Keep playing quietly until someone walks by and tells you again.',
+            outcome: 'That makes transitions harder and can cost you screen time tomorrow.'
+          },
+          {
+            type: 'bad',
+            text: 'Sneak the device somewhere hidden to keep playing.',
+            outcome: 'Impulse trap. Hiding electronics breaks clear rules and loses trust fast.'
+          }
+        ],
+        takeaway: 'Stopping on the first call is tough when your brain wants more—take one breath and log off.'
+      },
+      {
+        id: 3,
+        type: 'choice',
+        category: 'School iPad',
+        title: 'Recording YouTube Clips on Your School iPad',
+        situation: "You are supposed to be working on an assignment on your school iPad. You think about opening YouTube and taking photos or videos of a YouTube video.",
+        choices: [
+          {
+            type: 'good',
+            text: 'Stay in your school assignment and close out non-school tabs.',
+            outcome: 'Solid focus! Your school iPad is for learning—keeping it on-task protects your privileges.'
+          },
+          {
+            type: 'caution',
+            text: 'Take one quick video of the YouTube clip and promise to go back to work.',
+            outcome: 'School devices track activity and aren’t meant for recording or off-task media.'
+          },
+          {
+            type: 'bad',
+            text: 'Switch to YouTube and record clips instead of doing your classwork.',
+            outcome: 'Impulse trap. Off-task iPad use and recording videos breaks school rules and creates headaches at home and school.'
+          }
+        ],
+        takeaway: 'School iPad = schoolwork only. If you get the urge to record or watch random clips, close the lid or switch back to your assignment.'
+      },
+      {
+        id: 4,
+        type: 'choice',
+        category: 'Friends & Classroom',
+        title: 'Friends Dare You to Break a Classroom Rule',
+        situation: "During class, a friend whispers and tells you to do something against classroom rules so everyone will laugh.",
+        choices: [
+          {
+            type: 'good',
+            text: 'Give a quick shrug/pass ("Nah, I\'m good") and stick to the class rule.',
+            outcome: 'Strong choice! You don’t have to take the blame or lose privileges just because a friend dared you.'
+          },
+          {
+            type: 'caution',
+            text: 'Do a tiny version of it just so you don’t look boring.',
+            outcome: 'Even a small rule-break usually gets noticed by the teacher—and you take the hit.'
+          },
+          {
+            type: 'bad',
+            text: 'Do it immediately without thinking.',
+            outcome: 'Impulse trap. Friends often move on while you get the consequence.'
+          }
+        ],
+        takeaway: 'Your friends don’t serve your consequences—you do. Having a simple "I\'m good" line ready helps.'
+      },
+      {
+        id: 5,
+        type: 'choice',
+        category: 'Home Belongings',
+        title: "Mom or Sibling's Item Left Out",
+        situation: "You spot something belonging to your mom or a family member sitting on a table that looks fun to fiddle with.",
+        choices: [
+          {
+            type: 'good',
+            text: 'Ask first—and if the answer is no, grab one of your own approved items instead.',
+            outcome: 'Awesome pivot! Redirecting your hands to something approved satisfies the urge safely.'
+          },
+          {
+            type: 'caution',
+            text: 'Borrow it without asking and plan to put it back later.',
+            outcome: 'Borrowing without asking feels like taking to the person who owns it.'
+          },
+          {
+            type: 'bad',
+            text: 'Grab it and take it to another room.',
+            outcome: 'Impulse trap. Always ask before taking items that belong to someone else.'
+          }
+        ],
+        takeaway: 'Hands want something to do? Ask first or switch to your own approved item.'
+      },
+      {
+        id: 6,
+        type: 'choice',
+        category: 'Friends & Classroom',
+        title: 'Group Chat / Hallway Push to Mess Around',
+        situation: "Friends tell you to ignore the teacher's directions or mess with things in the hallway/classroom.",
+        choices: [
+          {
+            type: 'good',
+            text: 'Pause for 3 seconds, step toward your seat/task, and ignore the dare.',
+            outcome: 'Great brake check! Moving your feet toward the right action helps break the impulse.'
+          },
+          {
+            type: 'caution',
+            text: 'Argue loudly with your friends about why it’s a bad idea.',
+            outcome: 'Getting into a loud argument in class or the hall can still pull you off track.'
+          },
+          {
+            type: 'bad',
+            text: 'Go along with them right away.',
+            outcome: 'Impulse trap. Following bad advice puts your day in penalty trouble.'
+          }
+        ],
+        takeaway: 'You can say no calmly without making a big speech.'
+      },
+      {
+        id: 7,
+        type: 'choice',
+        category: 'Electronics Rules',
+        title: 'Unattended Tablet or Phone Nearby',
+        situation: "You see an unlocked or unattended screen when you aren't supposed to be on electronics.",
+        choices: [
+          {
+            type: 'good',
+            text: 'Walk past and leave it alone.',
+            outcome: 'Clean win! Walking past without touching builds real impulse strength.'
+          },
+          {
+            type: 'caution',
+            text: 'Tap the screen just to see what’s on it.',
+            outcome: 'One tap easily turns into getting pulled in or breaking screen rules.'
+          },
+          {
+            type: 'bad',
+            text: 'Pick it up and start scrolling or playing.',
+            outcome: 'Impulse trap. Using electronics outside rules leads to lost privileges.'
+          }
+        ],
+        takeaway: 'See a screen you shouldn’t be on? Hands in pockets and keep walking.'
+      },
+      {
+        id: 8,
+        type: 'choice',
+        category: 'Self-Control',
+        title: 'Frustrated While Cleaning or Doing Homework',
+        situation: "A task feels annoying or slow, and your urge says 'rush through it sloppily or quit right now.'",
+        choices: [
+          {
+            type: 'good',
+            text: 'Start a short timer and do just one small step at a time.',
+            outcome: 'Smart strategy! Breaking a big job into tiny steps lowers frustration.'
+          },
+          {
+            type: 'caution',
+            text: 'Shove everything into a pile so it looks done fast.',
+            outcome: 'Rushing creates a bigger mess later and doesn’t finish the real task.'
+          },
+          {
+            type: 'bad',
+            text: 'Drop everything and storm off.',
+            outcome: 'Impulse trap. Taking a quick calm break is fine—storming off just delays finishing.'
+          }
+        ],
+        takeaway: 'When frustration hits, shrink the task to one step.'
+      },
+      {
+        id: 9,
+        type: 'written',
+        category: 'Home Belongings',
+        title: "Something Cool Left on Mom or Dad's Desk",
+        situation: "You walk past Mom or Dad's desk and see a cool item or gadget that belongs to them. Nobody is watching. What should you do instead of grabbing it?",
+        rubric: "A good answer mentions pausing, leaving the item alone/not taking it without permission, and asking Mom or Dad first before touching or borrowing it.",
+        sampleAnswer: "Stop, leave it on the desk, and go ask Mom or Dad first if I can look at it or use it.",
+        takeaway: "Pause first—if it doesn't belong to you, always ask before touching or taking it."
+      },
+      {
+        id: 10,
+        type: 'written',
+        category: 'School iPad',
+        title: 'Tempted to Use Camera or YouTube on School iPad',
+        situation: "You finish part of your classwork early on your school iPad and get the urge to open YouTube or take photos/videos of a YouTube video. Write out your gameplan.",
+        rubric: "A good answer explains staying off YouTube/camera, keeping the iPad strictly on school-approved apps/work, or asking the teacher what to work on next.",
+        sampleAnswer: "Keep YouTube and the camera closed, double-check my assignment, or ask my teacher what school activity I can do next.",
+        takeaway: "School iPads stay on schoolwork only—never use them to record videos or browse YouTube."
+      },
+      {
+        id: 11,
+        type: 'written',
+        category: 'Friends & Classroom',
+        title: 'Friend Tells You to Break a Class Rule',
+        situation: "A friend whispers during class and tells you to do something against classroom rules to get a laugh. What exact words can you say or do right away?",
+        rubric: "A good answer includes a calm refusal or deflection (like 'Nah, I'm good' or ignoring the dare) and staying focused on following the teacher's directions.",
+        sampleAnswer: "Say 'Nah, I'm good' or shake my head, ignore the dare, and keep doing my classwork.",
+        takeaway: "You are in charge of your own choices—use a quick, calm 'I'm good' so you don't take the fall for someone else's dare."
+      },
+      {
+        id: 12,
+        type: 'written',
+        category: 'Electronics Rules',
+        title: 'Wanting Extra Screen Time After Limits',
+        situation: "Your electronics time is up for the evening, and you really want to sneak a device or keep playing. What is the right move to handle that urge?",
+        rubric: "A good answer mentions accepting that screen time is done, turning off/docking the device without sneaking it, and switching to a screen-free activity.",
+        sampleAnswer: "Turn off the device, put it back in the charging spot right away, and find something else to do like reading or shooting hoops.",
+        takeaway: "Following electronics rules the first time protects your future screen time and builds trust."
+      }
+    ];
+
+    // =========================================================================
+    // APP STATE & PERSISTENCE
+    // =========================================================================
+    function getTodayKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCurrentRoutineBlockId(dateObj = new Date()) {
+      const mins = dateObj.getHours() * 60 + dateObj.getMinutes();
+      for (const blk of ROUTINE_BLOCKS) {
+        if (mins >= blk.startMin && mins <= blk.endMin) {
+          return blk.id;
+        }
+      }
+      if (mins < ROUTINE_BLOCKS[0].startMin) return 'morning';
+      if (mins > ROUTINE_BLOCKS[1].endMin && mins < ROUTINE_BLOCKS[2].startMin) return 'after_school';
+      return 'morning';
+    }
+
+    function cloneStarterTasks() {
+      return JSON.parse(JSON.stringify(STARTER_TASKS));
+    }
+
+    function loadState() {
+      const today = getTodayKey();
+      const defaultState = {
+        theme: 'celtics',
+        selectedBlock: getCurrentRoutineBlockId(),
+        viewMode: 'today',
+        lastResetDate: today,
+        lastResetAt1159Stamp: null,
+        coachPoints: 0,
+        tasks: cloneStarterTasks(),
+        history: []
+      };
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState;
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState,
+          ...parsed,
+          tasks: Array.isArray(parsed.tasks) ? parsed.tasks : defaultState.tasks,
+          history: Array.isArray(parsed.history) ? parsed.history : []
+        };
+      } catch (e) {
+        return defaultState;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save state to localStorage', e);
+      }
+    }
+
+    let state = loadState();
+    let coachState = {
+      category: 'All',
+      scenarioIndex: 0,
+      selectedChoice: null,
+      writtenDraft: '',
+      aiChecking: false,
+      aiResult: null
+    };
+
+    // Active per-task countdown timers: { [taskId]: { remainingSec, totalSec, running, intervalId } }
+    const activeTimers = {};
+
+    // Drag-and-drop tracking
+    let draggedTaskId = null;
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._toastTimeout);
+      el._toastTimeout = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2800);
+    }
+
+    function handleLogoFallback(imgEl) {
+      if (!imgEl || imgEl.dataset.fallbackApplied) return;
+      imgEl.dataset.fallbackApplied = '1';
+      const svg = encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="46" fill="#007A33" stroke="#BA9653" stroke-width="5"/>
+          <path d="M50 22 C42 22, 39 33, 47 42 C36 36, 25 39, 25 47 C25 55, 36 58, 47 52 C39 61, 42 72, 50 72 C58 72, 61 61, 53 52 C64 58, 75 55, 75 47 C75 39, 64 36, 53 42 C61 33, 58 22, 50 22 Z" fill="#FFFFFF"/>
+          <rect x="47" y="54" width="6" height="26" rx="3" fill="#FFFFFF"/>
+        </svg>
+      `);
+      imgEl.src = `data:image/svg+xml;utf8,${svg}`;
+    }
+
+    function isTaskScheduledToday(task, dayIndex = new Date().getDay()) {
+      if (task.scheduleType === 'one_time') return true;
+      const days = Array.isArray(task.days) ? task.days : [0, 1, 2, 3, 4, 5, 6];
+      return days.includes(dayIndex);
+    }
+
+    function formatClockTime(isoString) {
+      if (!isoString) return '';
+      const d = new Date(isoString);
+      if (Number.isNaN(d.getTime())) return '';
+      return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    }
+
+    function formatSeconds(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // DAILY 11:59 PM RESET LOGIC
+    // =========================================================================
+    function checkAndRunNightlyReset() {
+      const now = new Date();
+      const todayKey = getTodayKey(now);
+
+      // 1) If date rolled over since last session, archive previous day and reset
+      if (state.lastResetDate && state.lastResetDate !== todayKey) {
+        archiveAndResetTasks(state.lastResetDate, todayKey, false);
+        return;
+      }
+
+      // 2) If it is currently 11:59 PM (23:59) and we haven't run today's 11:59 PM reset yet
+      if (now.getHours() === 23 && now.getMinutes() === 59 && state.lastResetAt1159Stamp !== todayKey) {
+        state.lastResetAt1159Stamp = todayKey;
+        archiveAndResetTasks(todayKey, todayKey, true);
+      }
+    }
+
+    function archiveAndResetTasks(archiveDateKey, nextResetDateKey, showNotification) {
+      const dayDate = new Date(archiveDateKey + 'T12:00:00');
+      const dayIdx = Number.isNaN(dayDate.getTime()) ? new Date().getDay() : dayDate.getDay();
+      const todaysTasks = state.tasks.filter(t => isTaskScheduledToday(t, dayIdx));
+      const completedTasks = todaysTasks.filter(t => t.completed);
+
+      if (todaysTasks.length > 0) {
+        const snapshot = {
+          date: archiveDateKey,
+          totalCount: todaysTasks.length,
+          completedCount: completedTasks.length,
+          percent: Math.round((completedTasks.length / todaysTasks.length) * 100),
+          tasks: todaysTasks.map(t => ({
+            title: t.title,
+            block: t.block,
+            completed: !!t.completed,
+            completedAt: t.completedAt || null
+          }))
+        };
+
+        state.history = [
+          snapshot,
+          ...state.history.filter(h => h.date !== archiveDateKey)
+        ].slice(0, 30);
+      }
+
+      // Remove completed one-time tasks; reset recurring tasks & their sub-tasks
+      state.tasks = state.tasks
+        .filter(t => !(t.scheduleType === 'one_time' && t.completed))
+        .map(t => ({
+          ...t,
+          completed: false,
+          completedAt: null,
+          subtasks: Array.isArray(t.subtasks)
+            ? t.subtasks.map(st => ({ ...st, done: false }))
+            : []
+        }));
+
+      state.lastResetDate = nextResetDateKey;
+      saveState();
+      renderAll();
+      if (showNotification) {
+        showToast('🌙 Nightly reset complete! History saved & tasks refreshed.');
+      }
+    }
+
+    function performDailyReset(manual = false) {
+      const todayKey = getTodayKey();
+      archiveAndResetTasks(todayKey, todayKey, manual);
+      if (manual) closeSettingsModal();
+    }
+
+    function restoreStarterTasks() {
+      state.tasks = cloneStarterTasks();
+      saveState();
+      renderAll();
+      closeSettingsModal();
+      showToast('☘️ Starter routines restored!');
+    }
+
+    // =========================================================================
+    // THEME & HEADER CLOCK
+    // =========================================================================
+    function setTheme(themeName) {
+      state.theme = themeName === 'clean' ? 'clean' : 'celtics';
+      saveState();
+      applyThemeUI();
+      renderAll();
+    }
+
+    function applyThemeUI() {
+      const theme = state.theme || 'celtics';
+      document.body.setAttribute('data-theme', theme);
+
+      const scoreboardTitle = document.getElementById('scoreboardTitle');
+      if (scoreboardTitle) {
+        scoreboardTitle.textContent = theme === 'celtics' ? 'SCOREBOARD' : 'DAILY PROGRESS';
+      }
+
+      const btnCeltics = document.getElementById('themeBtnCeltics');
+      const btnClean = document.getElementById('themeBtnClean');
+      if (btnCeltics && btnClean) {
+        btnCeltics.style.borderColor = theme === 'celtics' ? '#facc15' : 'var(--border-color)';
+        btnCeltics.style.backgroundColor = theme === 'celtics' ? 'rgba(0, 122, 51, 0.35)' : 'var(--bg-surface)';
+        btnClean.style.borderColor = theme === 'clean' ? '#2563eb' : 'var(--border-color)';
+        btnClean.style.backgroundColor = theme === 'clean' ? 'rgba(37, 99, 235, 0.12)' : 'var(--bg-surface)';
+      }
+    }
+
+    function updateHeaderClock() {
+      const now = new Date();
+      const pill = document.getElementById('liveClockPill');
+      if (pill) {
+        const dayName = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+        const timeStr = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        pill.textContent = `${dayName} • ${timeStr}`;
+      }
+      checkAndRunNightlyReset();
+    }
+
+    // =========================================================================
+    // SCOREBOARD, TABS & TASK RENDERING
+    // =========================================================================
+    function renderScoreboard() {
+      const todayTasks = state.tasks.filter(t => isTaskScheduledToday(t));
+      const doneCount = todayTasks.filter(t => t.completed).length;
+      const totalCount = todayTasks.length;
+      const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+      const ledDone = document.getElementById('ledCompletedCount');
+      const ledPct = document.getElementById('ledPercent');
+      const ledActive = document.getElementById('ledActiveBlock');
+      const bar = document.getElementById('overallProgressBar');
+
+      if (ledDone) ledDone.textContent = `${doneCount} / ${totalCount}`;
+      if (ledPct) ledPct.textContent = `${pct}%`;
+      if (bar) bar.style.width = `${pct}%`;
+
+      const activeBlkId = getCurrentRoutineBlockId();
+      const activeBlkObj = ROUTINE_BLOCKS.find(b => b.id === activeBlkId) || ROUTINE_BLOCKS[0];
+      if (ledActive) ledActive.textContent = activeBlkObj.shortLed;
+
+      const grid = document.getElementById('blockProgressGrid');
+      if (!grid) return;
+
+      grid.innerHTML = ROUTINE_BLOCKS.map(blk => {
+        const blkTasks = todayTasks.filter(t => t.block === blk.id);
+        const blkDone = blkTasks.filter(t => t.completed).length;
+        const blkTotal = blkTasks.length;
+        const blkPct = blkTotal > 0 ? Math.round((blkDone / blkTotal) * 100) : 0;
+        const isSelected = state.selectedBlock === blk.id;
+        const isNow = activeBlkId === blk.id;
+
+        return `
+          <button type="button" onclick="selectRoutineBlock('${blk.id}')"
+            class="p-3 rounded-2xl text-left transition cursor-pointer border ${isSelected ? 'ring-2 ring-amber-300' : ''}"
+            style="background-color: rgba(5, 16, 10, 0.72); border-color: ${isNow ? '#facc15' : 'rgba(186, 150, 83, 0.35)'};">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-extrabold uppercase tracking-wide text-white truncate">${escapeHtml(blk.label)}</span>
+              ${isNow ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-amber-400 text-slate-950">NOW</span>' : ''}
+            </div>
+            <div class="mt-1.5 flex items-baseline justify-between">
+              <span class="font-display font-bold text-base text-amber-300">${blkDone}/${blkTotal}</span>
+              <span class="text-[11px] font-bold text-emerald-300">${blkPct}%</span>
+            </div>
+            <div class="mt-1.5 w-full h-1.5 rounded-full bg-black/70 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width: ${blkPct}%; background-color: #22c55e;"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectRoutineBlock(blockId) {
+      state.selectedBlock = blockId;
+      saveState();
+      renderAll();
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode === 'all' ? 'all' : 'today';
+      saveState();
+      renderAll();
+    }
+
+    function renderRoutineControls() {
+      const tabs = document.getElementById('routineTabs');
+      const todayBtn = document.getElementById('viewModeTodayBtn');
+      const allBtn = document.getElementById('viewModeAllBtn');
+      const meta = document.getElementById('activeRoutineMeta');
+
+      if (tabs) {
+        tabs.innerHTML = ROUTINE_BLOCKS.map(blk => {
+          const active = state.selectedBlock === blk.id;
+          return `
+            <button type="button" onclick="selectRoutineBlock('${blk.id}')"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold cursor-pointer transition ${active ? 'text-white shadow' : 'surface-sub'}"
+              style="${active ? 'background-color: var(--accent-primary);' : ''}">
+              ${escapeHtml(blk.label)}
+            </button>
+          `;
+        }).join('');
+      }
+
+      if (todayBtn && allBtn) {
+        const isToday = state.viewMode !== 'all';
+        todayBtn.style.backgroundColor = isToday ? 'var(--accent-primary)' : 'var(--bg-surface-alt)';
+        todayBtn.style.color = isToday ? '#ffffff' : 'var(--text-primary)';
+        allBtn.style.backgroundColor = !isToday ? 'var(--accent-primary)' : 'var(--bg-surface-alt)';
+        allBtn.style.color = !isToday ? '#ffffff' : 'var(--text-primary)';
+      }
+
+      if (meta) {
+        const blkObj = ROUTINE_BLOCKS.find(b => b.id === state.selectedBlock) || ROUTINE_BLOCKS[0];
+        const dayStr = new Date().toLocaleDateString([], { weekday: 'long' });
+        meta.textContent = state.viewMode === 'all'
+          ? `Showing all scheduled tasks in ${blkObj.label}`
+          : `Showing ${dayStr}'s tasks in ${blkObj.label}`;
+      }
+    }
+
+    function renderTaskList() {
+      const container = document.getElementById('taskListContainer');
+      if (!container) return;
+
+      const blockTasks = state.tasks.filter(t => {
+        if (t.block !== state.selectedBlock) return false;
+        if (state.viewMode === 'all') return true;
+        return isTaskScheduledToday(t);
+      });
+
+      if (blockTasks.length === 0) {
+        container.innerHTML = `
+          <div class="surface-card p-8 text-center space-y-3">
+            <div class="text-3xl">🏀</div>
+            <h3 class="font-display font-bold text-lg uppercase">No Tasks in This Part of the Day</h3>
+            <p class="text-xs sm:text-sm max-w-md mx-auto" style="color: var(--text-secondary);">
+              Click <strong>+ Add Task</strong> above to add a recurring routine or one-time task with sub-tasks and a timer.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = blockTasks.map(task => {
+        const subtasks = Array.isArray(task.subtasks) ? task.subtasks : [];
+        const subDone = subtasks.filter(s => s.done).length;
+        const subTotal = subtasks.length;
+        const subPct = subTotal > 0 ? Math.round((subDone / subTotal) * 100) : (task.completed ? 100 : 0);
+
+        const timerMin = Number(task.timerMinutes) || 0;
+        const tState = activeTimers[task.id];
+        const remSec = tState ? tState.remainingSec : timerMin * 60;
+        const isRunning = tState ? tState.running : false;
+
+        const daysText = task.scheduleType === 'one_time'
+          ? 'One-Time'
+          : (task.days && task.days.length === 7
+              ? 'Every Day'
+              : (task.days || []).map(d => DAY_LABELS[d]).join(', '));
+
+        return `
+          <article
+            class="surface-card task-card p-4 sm:p-5 space-y-3.5"
+            data-task-id="${escapeAttr(task.id)}"
+            draggable="true"
+            ondragstart="handleTaskDragStart(event, '${escapeAttr(task.id)}')"
+            ondragover="handleTaskDragOver(event)"
+            ondragleave="handleTaskDragLeave(event)"
+            ondrop="handleTaskDrop(event, '${escapeAttr(task.id)}')"
+            ondragend="handleTaskDragEnd(event)">
+
+            <div class="flex items-start gap-3">
+              <!-- Drag Handle -->
+              <div
+                class="drag-handle pt-1 px-1 text-lg font-bold cursor-grab active:cursor-grabbing opacity-65 hover:opacity-100"
+                title="Drag up or down to reorder"
+                ontouchstart="handleTouchDragStart(event, '${escapeAttr(task.id)}')"
+                ontouchmove="handleTouchDragMove(event)"
+                ontouchend="handleTouchDragEnd(event)">
+                ⋮⋮
+              </div>
+
+              <!-- Main Task Checkbox -->
+              <button type="button" onclick="toggleTaskComplete('${escapeAttr(task.id)}')"
+                aria-label="Mark task complete"
+                class="w-7 h-7 mt-0.5 rounded-lg flex items-center justify-center shrink-0 font-black text-sm cursor-pointer transition border-2"
+                style="background-color: ${task.completed ? 'var(--accent-success)' : 'transparent'}; border-color: ${task.completed ? 'var(--accent-success)' : 'var(--accent-secondary)'}; color: #fff;">
+                ${task.completed ? '✓' : ''}
+              </button>
+
+              <!-- Title, Badges & Sub-task Progress -->
+              <div class="flex-1 min-w-0 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h3 class="font-bold text-base sm:text-lg leading-snug ${task.completed ? 'line-through opacity-65' : ''}">
+                    ${escapeHtml(task.title)}
+                  </h3>
+
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="openTaskModal('${escapeAttr(task.id)}')"
+                      class="px-2.5 py-1 rounded-lg text-xs font-bold surface-sub cursor-pointer" title="Edit task">
+                      ✏️ Edit
+                    </button>
+                    <button type="button" onclick="deleteTask('${escapeAttr(task.id)}')"
+                      class="px-2.5 py-1 rounded-lg text-xs font-bold surface-sub cursor-pointer text-rose-400" title="Delete task">
+                      🗑️
+                    </button>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs" style="color: var(--text-secondary);">
+                  <span class="px-2 py-0.5 rounded-md surface-sub font-semibold">${escapeHtml(daysText)}</span>
+                  ${task.completed && task.completedAt ? `
+                    <span class="px-2 py-0.5 rounded-md font-bold text-emerald-300" style="background-color: rgba(34, 197, 94, 0.16);">
+                      ✓ Done at ${escapeHtml(formatClockTime(task.completedAt))}
+                    </span>
+                  ` : ''}
+                  ${subTotal > 0 ? `
+                    <span class="font-bold" style="color: var(--accent-secondary);">
+                      Steps: ${subDone}/${subTotal} (${subPct}%)
+                    </span>
+                  ` : ''}
+                </div>
+
+                ${subTotal > 0 ? `
+                  <div class="w-full h-1.5 rounded-full bg-black/35 overflow-hidden">
+                    <div class="h-full rounded-full transition-all duration-300"
+                      style="width: ${subPct}%; background-color: var(--accent-success);"></div>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Sub-Tasks Checklist -->
+            ${subTotal > 0 ? `
+              <div class="pl-8 sm:pl-11 space-y-2">
+                ${subtasks.map(st => `
+                  <label class="p-2.5 rounded-xl surface-sub flex items-center gap-2.5 cursor-pointer transition hover:opacity-95">
+                    <input type="checkbox" ${st.done ? 'checked' : ''}
+                      onchange="toggleSubtask('${escapeAttr(task.id)}', '${escapeAttr(st.id)}')"
+                      class="w-4 h-4 accent-emerald-500 cursor-pointer" />
+                    <span class="text-xs sm:text-sm font-medium ${st.done ? 'line-through opacity-60' : ''}">
+                      ${escapeHtml(st.title)}
+                    </span>
+                  </label>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <!-- Task Visual Timer Bar -->
+            ${timerMin > 0 ? `
+              <div class="pl-8 sm:pl-11">
+                <div class="p-2.5 sm:p-3 rounded-xl surface-sub flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm">⏱️</span>
+                    <span class="font-display font-bold text-base sm:text-lg tracking-wider" style="color: var(--accent-warn);">
+                      ${formatSeconds(remSec)}
+                    </span>
+                    <span class="text-xs" style="color: var(--text-secondary);">(${timerMin} min goal)</span>
+                  </div>
+
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="toggleTaskTimer('${escapeAttr(task.id)}', ${timerMin})"
+                      class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-white cursor-pointer"
+                      style="background-color: ${isRunning ? '#d97706' : 'var(--accent-primary)'};">
+                      ${isRunning ? '⏸ Pause' : '▶ Start Timer'}
+                    </button>
+                    <button type="button" onclick="resetTaskTimer('${escapeAttr(task.id)}', ${timerMin})"
+                      class="px-2.5 py-1.5 rounded-lg text-xs font-bold surface-card cursor-pointer">
+                      ↺ Reset
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      applyThemeUI();
+      renderScoreboard();
+      renderRoutineControls();
+      renderTaskList();
+    }
+
+    // =========================================================================
+    // TASK & SUB-TASK ACTIONS + DRAG REORDERING
+    // =========================================================================
+    function toggleTaskComplete(taskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      task.completed = !task.completed;
+      task.completedAt = task.completed ? new Date().toISOString() : null;
+
+      if (Array.isArray(task.subtasks) && task.subtasks.length > 0) {
+        task.subtasks.forEach(st => {
+          st.done = task.completed;
+        });
+      }
+
+      saveState();
+      renderAll();
+      if (task.completed) {
+        showToast(`✅ Completed: ${task.title}`);
+      }
+    }
+
+    function toggleSubtask(taskId, subtaskId) {
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task || !Array.isArray(task.subtasks)) return;
+
+      const st = task.subtasks.find(s => s.id === subtaskId);
+      if (!st) return;
+
+      st.done = !st.done;
+      const allDone = task.subtasks.length > 0 && task.subtasks.every(s => s.done);
+      task.completed = allDone;
+      task.completedAt = allDone ? new Date().toISOString() : null;
+
+      saveState();
+      renderAll();
+    }
+
+    function deleteTask(taskId) {
+      if (activeTimers[taskId]?.intervalId) {
+        clearInterval(activeTimers[taskId].intervalId);
+        delete activeTimers[taskId];
+      }
+      state.tasks = state.tasks.filter(t => t.id !== taskId);
+      saveState();
+      renderAll();
+      showToast('Task removed.');
+    }
+
+    function reorderTasksById(sourceId, targetId) {
+      if (!sourceId || !targetId || sourceId === targetId) return;
+      const fromIdx = state.tasks.findIndex(t => t.id === sourceId);
+      const toIdx = state.tasks.findIndex(t => t.id === targetId);
+      if (fromIdx === -1 || toIdx === -1) return;
+
+      const [moved] = state.tasks.splice(fromIdx, 1);
+      state.tasks.splice(toIdx, 0, moved);
+      saveState();
+      renderTaskList();
+    }
+
+    // Desktop HTML5 Drag-and-Drop
+    function handleTaskDragStart(event, taskId) {
+      draggedTaskId = taskId;
+      event.currentTarget.classList.add('dragging');
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', taskId);
+      }
+    }
+
+    function handleTaskDragOver(event) {
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+      event.currentTarget.classList.add('drag-over');
+    }
+
+    function handleTaskDragLeave(event) {
+      event.currentTarget.classList.remove('drag-over');
+    }
+
+    function handleTaskDrop(event, targetTaskId) {
+      event.preventDefault();
+      event.currentTarget.classList.remove('drag-over');
+      const sourceId = draggedTaskId || (event.dataTransfer && event.dataTransfer.getData('text/plain'));
+      reorderTasksById(sourceId, targetTaskId);
+    }
+
+    function handleTaskDragEnd(event) {
+      draggedTaskId = null;
+      document.querySelectorAll('.task-card').forEach(card => {
+        card.classList.remove('dragging', 'drag-over');
+      });
+    }
+
+    // Touch Drag Reordering for Tablets / Kindle Fire
+    let touchDragSourceId = null;
+    let touchDragTargetId = null;
+
+    function handleTouchDragStart(event, taskId) {
+      touchDragSourceId = taskId;
+      touchDragTargetId = null;
+      const card = event.currentTarget.closest('.task-card');
+      if (card) card.classList.add('dragging');
+    }
+
+    function handleTouchDragMove(event) {
+      if (!touchDragSourceId || !event.touches || !event.touches[0]) return;
+      event.preventDefault();
+      const touch = event.touches[0];
+      const elemUnder = document.elementFromPoint(touch.clientX, touch.clientY);
+      const overCard = elemUnder ? elemUnder.closest('.task-card') : null;
+
+      document.querySelectorAll('.task-card').forEach(c => c.classList.remove('drag-over'));
+      if (overCard && overCard.dataset.taskId && overCard.dataset.taskId !== touchDragSourceId) {
+        overCard.classList.add('drag-over');
+        touchDragTargetId = overCard.dataset.taskId;
+      }
+    }
+
+    function handleTouchDragEnd() {
+      document.querySelectorAll('.task-card').forEach(c => c.classList.remove('dragging', 'drag-over'));
+      if (touchDragSourceId && touchDragTargetId) {
+        reorderTasksById(touchDragSourceId, touchDragTargetId);
+      }
+      touchDragSourceId = null;
+      touchDragTargetId = null;
+    }
+
+    // =========================================================================
+    // PER-TASK VISUAL TIMERS
+    // =========================================================================
+    function toggleTaskTimer(taskId, defaultMinutes) {
+      if (!activeTimers[taskId]) {
+        activeTimers[taskId] = {
+          totalSec: defaultMinutes * 60,
+          remainingSec: defaultMinutes * 60,
+          running: false,
+          intervalId: null
+        };
+      }
+
+      const timer = activeTimers[taskId];
+      if (timer.running) {
+        clearInterval(timer.intervalId);
+        timer.running = false;
+        timer.intervalId = null;
+        renderTaskList();
+        return;
+      }
+
+      if (timer.remainingSec <= 0) {
+        timer.remainingSec = defaultMinutes * 60;
+      }
+
+      timer.running = true;
+      timer.intervalId = setInterval(() => {
+        timer.remainingSec -= 1;
+        if (timer.remainingSec <= 0) {
+          timer.remainingSec = 0;
+          timer.running = false;
+          clearInterval(timer.intervalId);
+          timer.intervalId = null;
+          const taskObj = state.tasks.find(t => t.id === taskId);
+          showToast(`⏰ Time's up for: ${taskObj ? taskObj.title : 'Task'}!`);
+        }
+        renderTaskList();
+      }, 1000);
+
+      renderTaskList();
+    }
+
+    function resetTaskTimer(taskId, defaultMinutes) {
+      if (activeTimers[taskId]?.intervalId) {
+        clearInterval(activeTimers[taskId].intervalId);
+      }
+      activeTimers[taskId] = {
+        totalSec: defaultMinutes * 60,
+        remainingSec: defaultMinutes * 60,
+        running: false,
+        intervalId: null
+      };
+      renderTaskList();
+    }
+
+    // =========================================================================
+    // ADD / EDIT TASK MODAL
+    // =========================================================================
+    function buildDayCheckboxes(selectedDays = [0, 1, 2, 3, 4, 5, 6]) {
+      const group = document.getElementById('daysCheckboxGroup');
+      if (!group) return;
+      group.innerHTML = DAY_LABELS.map((lbl, idx) => {
+        const checked = selectedDays.includes(idx);
+        return `
+          <label class="p-2 rounded-xl surface-sub flex flex-col items-center gap-1 text-xs font-extrabold cursor-pointer">
+            <input type="checkbox" name="taskDay" value="${idx}" ${checked ? 'checked' : ''} class="accent-emerald-500" />
+            <span>${lbl}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleDaysPicker() {
+      const checkedRadio = document.querySelector('input[name="scheduleType"]:checked');
+      const isRecurring = !checkedRadio || checkedRadio.value === 'recurring';
+      const section = document.getElementById('recurringDaysSection');
+      if (section) section.style.display = isRecurring ? 'block' : 'none';
+    }
+
+    function presetDays(mode) {
+      const target = mode === 'weekdays' ? [1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
+      document.querySelectorAll('input[name="taskDay"]').forEach(cb => {
+        cb.checked = target.includes(Number(cb.value));
+      });
+    }
+
+    function addSubtaskRow(value = '') {
+      const container = document.getElementById('subtaskRowsContainer');
+      if (!container) return;
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-2';
+      row.innerHTML = `
+        <input type="text" class="subtask-input flex-1 px-3 py-2 rounded-xl text-xs sm:text-sm surface-card focus:outline-none"
+          placeholder="Step description..." value="${escapeAttr(value)}" />
+        <button type="button" onclick="this.parentElement.remove()"
+          class="px-2.5 py-2 rounded-xl text-xs font-bold surface-card text-rose-400 cursor-pointer">✕</button>
+      `;
+      container.appendChild(row);
+    }
+
+    function openTaskModal(taskId = null) {
+      const modal = document.getElementById('taskModal');
+      const titleEl = document.getElementById('taskModalTitle');
+      const idInput = document.getElementById('editTaskId');
+      const nameInput = document.getElementById('taskTitleInput');
+      const blockSelect = document.getElementById('taskBlockSelect');
+      const timerInput = document.getElementById('taskTimerMinutesInput');
+      const subContainer = document.getElementById('subtaskRowsContainer');
+
+      subContainer.innerHTML = '';
+
+      if (taskId) {
+        const existing = state.tasks.find(t => t.id === taskId);
+        if (!existing) return;
+        titleEl.textContent = 'Edit Task';
+        idInput.value = existing.id;
+        nameInput.value = existing.title;
+        blockSelect.value = existing.block;
+        timerInput.value = existing.timerMinutes ?? 0;
+
+        document.querySelectorAll('input[name="scheduleType"]').forEach(r => {
+          r.checked = r.value === (existing.scheduleType || 'recurring');
+        });
+        buildDayCheckboxes(existing.days || [0, 1, 2, 3, 4, 5, 6]);
+        (existing.subtasks || []).forEach(st => addSubtaskRow(st.title));
+      } else {
+        titleEl.textContent = 'Add Task';
+        idInput.value = '';
+        nameInput.value = '';
+        blockSelect.value = state.selectedBlock || 'morning';
+        timerInput.value = 5;
+        document.querySelectorAll('input[name="scheduleType"]').forEach(r => {
+          r.checked = r.value === 'recurring';
+        });
+        buildDayCheckboxes([0, 1, 2, 3, 4, 5, 6]);
+        addSubtaskRow('');
+      }
+
+      toggleDaysPicker();
+      modal.classList.remove('hidden');
+    }
+
+    function closeTaskModal() {
+      document.getElementById('taskModal').classList.add('hidden');
+    }
+
+    function saveTaskFromForm(event) {
+      event.preventDefault();
+      const editId = document.getElementById('editTaskId').value.trim();
+      const title = document.getElementById('taskTitleInput').value.trim();
+      if (!title) return;
+
+      const block = document.getElementById('taskBlockSelect').value;
+      const timerMinutes = Math.max(0, Math.min(180, Number(document.getElementById('taskTimerMinutesInput').value) || 0));
+      const scheduleType = document.querySelector('input[name="scheduleType"]:checked')?.value || 'recurring';
+
+      const selectedDays = Array.from(document.querySelectorAll('input[name="taskDay"]:checked')).map(cb => Number(cb.value));
+      const days = selectedDays.length > 0 ? selectedDays : [0, 1, 2, 3, 4, 5, 6];
+
+      const subtaskTitles = Array.from(document.querySelectorAll('.subtask-input'))
+        .map(inp => inp.value.trim())
+        .filter(Boolean);
+
+      if (editId) {
+        const existing = state.tasks.find(t => t.id === editId);
+        if (existing) {
+          existing.title = title;
+          existing.block = block;
+          existing.timerMinutes = timerMinutes;
+          existing.scheduleType = scheduleType;
+          existing.days = days;
+          existing.subtasks = subtaskTitles.map((stTitle, idx) => {
+            const prev = (existing.subtasks || [])[idx];
+            return {
+              id: prev ? prev.id : `st-${Date.now()}-${idx}`,
+              title: stTitle,
+              done: prev && prev.title === stTitle ? prev.done : false
+            };
+          });
+        }
+        showToast('Task updated!');
+      } else {
+        state.tasks.push({
+          id: `t-${Date.now()}`,
+          title,
+          block,
+          scheduleType,
+          days,
+          timerMinutes,
+          completed: false,
+          completedAt: null,
+          subtasks: subtaskTitles.map((stTitle, idx) => ({
+            id: `st-${Date.now()}-${idx}`,
+            title: stTitle,
+            done: false
+          }))
+        });
+        state.selectedBlock = block;
+        showToast('New task added!');
+      }
+
+      saveState();
+      closeTaskModal();
+      renderAll();
+    }
+
+    // =========================================================================
+    // DECISION COACH (MULTIPLE CHOICE + AI-CHECKED WRITTEN RESPONSES)
+    // =========================================================================
+    function getFilteredCoachScenarios() {
+      if (coachState.category === 'All') return COACH_SCENARIOS;
+      return COACH_SCENARIOS.filter(s => s.category === coachState.category);
+    }
+
+    function pickFreshScenarioIndex(list, currentIdx) {
+      if (!list || list.length <= 1) return 0;
+      let next = Math.floor(Math.random() * list.length);
+      if (next === currentIdx) {
+        next = (currentIdx + 1) % list.length;
+      }
+      return next;
+    }
+
+    function openDecisionCoach() {
+      const list = getFilteredCoachScenarios();
+      coachState.scenarioIndex = pickFreshScenarioIndex(list, coachState.scenarioIndex);
+      coachState.selectedChoice = null;
+      coachState.writtenDraft = '';
+      coachState.aiChecking = false;
+      coachState.aiResult = null;
+      document.getElementById('decisionCoachModal').classList.remove('hidden');
+      renderDecisionCoachModal();
+    }
+
+    function closeDecisionCoach() {
+      document.getElementById('decisionCoachModal').classList.add('hidden');
+    }
+
+    function selectCoachCategory(cat) {
+      coachState.category = cat;
+      const list = getFilteredCoachScenarios();
+      coachState.scenarioIndex = pickFreshScenarioIndex(list, -1);
+      coachState.selectedChoice = null;
+      coachState.writtenDraft = '';
+      coachState.aiChecking = false;
+      coachState.aiResult = null;
+      renderDecisionCoachModal();
+    }
+
+    function chooseCoachOption(choiceIdx) {
+      const list = getFilteredCoachScenarios();
+      const scenario = list[coachState.scenarioIndex] || COACH_SCENARIOS[0];
+      const choice = scenario.choices[choiceIdx];
+      if (!choice) return;
+
+      const firstTimePickingGood = coachState.selectedChoice === null && choice.type === 'good';
+      coachState.selectedChoice = choiceIdx;
+
+      if (firstTimePickingGood) {
+        state.coachPoints = (state.coachPoints || 0) + 10;
+        saveState();
+      }
+      renderDecisionCoachModal();
+    }
+
+    function updateWrittenDraft(value) {
+      coachState.writtenDraft = value;
+    }
+
+    function evaluateWrittenFallback(scenario, answerText) {
+      const clean = answerText.trim().toLowerCase();
+      const words = clean.split(/\s+/).filter(Boolean);
+      const unhelpfulMarkers = ['idk', "i don't know", 'nothing', 'whatever', 'steal', 'take it', 'sneak', 'record', 'youtube', 'do it anyway'];
+      const hasUnhelpful = unhelpfulMarkers.some(m => clean.includes(m)) && !clean.includes('not ') && !clean.includes("don't") && !clean.includes('no ');
+
+      const positiveMarkers = ['ask', 'pause', 'stop', 'leave', 'wait', 'ignore', 'no', 'nah', 'good', 'work', 'school', 'off', 'dock', 'put', 'walk', 'tell', 'teacher', 'mom', 'dad', 'breath'];
+      const matchCount = positiveMarkers.filter(w => clean.includes(w)).length;
+
+      if (words.length < 3 || hasUnhelpful) {
+        return {
+          status: 'try_again',
+          headline: 'Pause & Rethink That Move',
+          feedback: 'Remember our 3-second brake rule: stop before acting on impulse, respect rules and belongings, and write a full sentence showing the smart choice.',
+          tip: `Example smart play: "${scenario.sampleAnswer}"`
+        };
+      }
+
+      if (matchCount >= 1 && words.length >= 4) {
+        return {
+          status: 'good',
+          headline: 'Smart Gameplan! (+15 PTS)',
+          feedback: 'Nice job thinking ahead! Your plan shows self-control and keeps you out of impulse trouble.',
+          tip: scenario.takeaway
+        };
+      }
+
+      return {
+        status: 'caution',
+        headline: 'Close—Add One More Detail',
+        feedback: 'You are on the right track. Try adding specifically what you would say or do so you follow the rule right away.',
+        tip: `Example smart play: "${scenario.sampleAnswer}"`
+      };
+    }
+
+    async function submitWrittenCoachResponse() {
+      if (coachState.aiChecking) return;
+      const list = getFilteredCoachScenarios();
+      const scenario = list[coachState.scenarioIndex] || COACH_SCENARIOS[0];
+      const answerText = (coachState.writtenDraft || '').trim();
+
+      if (!answerText) {
+        showToast('Write your answer in the box first!');
+        return;
+      }
+
+      const alreadyEarned = coachState.aiResult && coachState.aiResult.status === 'good';
+      coachState.aiChecking = true;
+      renderDecisionCoachModal();
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemPrompt = "You are a supportive, encouraging executive-function coach helping a 12-year-old boy with ADHD practice impulse control and good decision-making. Evaluate whether his written response makes sense, is realistic, and demonstrates self-control for the given scenario. Keep language clear, brief, positive, and age-appropriate (2-3 sentences max).";
+      const userPrompt = `Scenario Title: ${scenario.title}
+Situation: ${scenario.situation}
+What a good response includes: ${scenario.rubric}
+Student's written response: "${answerText}"
+
+Classify the response as:
+- "good" if it makes sense and shows a safe, respectful, rule-following choice.
+- "caution" if it is vague, incomplete, or only partly solves the impulse.
+- "try_again" if it is silly/nonsense, impulsive, or breaks the rule.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              status: { type: "STRING", enum: ["good", "caution", "try_again"] },
+              headline: { type: "STRING" },
+              feedback: { type: "STRING" },
+              tip: { type: "STRING" }
+            },
+            required: ["status", "headline", "feedback", "tip"]
+          }
+        }
+      };
+
+      let evaluated = null;
+      const delays = [1000, 2000, 4000];
+
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawJson) throw new Error('Empty AI response');
+          const parsed = JSON.parse(rawJson);
+          if (parsed && parsed.status && parsed.feedback) {
+            evaluated = {
+              status: ['good', 'caution', 'try_again'].includes(parsed.status) ? parsed.status : 'caution',
+              headline: parsed.headline || (parsed.status === 'good' ? 'Smart Gameplan!' : 'Coach Feedback'),
+              feedback: parsed.feedback,
+              tip: parsed.tip || scenario.takeaway
+            };
+            break;
+          }
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise(res => setTimeout(res, delays[attempt]));
+          }
+        }
+      }
+
+      if (!evaluated) {
+        evaluated = evaluateWrittenFallback(scenario, answerText);
+      }
+
+      if (evaluated.status === 'good' && !alreadyEarned) {
+        state.coachPoints = (state.coachPoints || 0) + 15;
+        saveState();
+      }
+
+      coachState.aiChecking = false;
+      coachState.aiResult = evaluated;
+      renderDecisionCoachModal();
+    }
+
+    function goNextCoachScenario() {
+      const list = getFilteredCoachScenarios();
+      if (list.length === 0) return;
+      coachState.scenarioIndex = pickFreshScenarioIndex(list, coachState.scenarioIndex);
+      coachState.selectedChoice = null;
+      coachState.writtenDraft = '';
+      coachState.aiChecking = false;
+      coachState.aiResult = null;
+      renderDecisionCoachModal();
+    }
+
+    function shuffleCoachScenario() {
+      goNextCoachScenario();
+    }
+
+    function renderDecisionCoachModal() {
+      const modal = document.getElementById('decisionCoachModal');
+      if (!modal || modal.classList.contains('hidden')) return;
+
+      const body = document.getElementById('coachScrollBody');
+      const footerLeft = document.getElementById('coachFooterLeft');
+      if (!body || !footerLeft) return;
+
+      const filtered = getFilteredCoachScenarios();
+      if (coachState.scenarioIndex >= filtered.length) {
+        coachState.scenarioIndex = 0;
+      }
+      const scenario = filtered[coachState.scenarioIndex] || COACH_SCENARIOS[0];
+      const isWritten = scenario.type === 'written';
+      const categories = ['All', ...new Set(COACH_SCENARIOS.map(s => s.category))];
+
+      footerLeft.innerHTML = `
+        <span class="text-xs font-bold" style="color: var(--text-secondary);">
+          Scenario ${coachState.scenarioIndex + 1} of ${filtered.length} • ${isWritten ? '✍️ Written Response' : '☑️ Multiple Choice'}
+        </span>
+      `;
+
+      let interactionHtml = '';
+
+      if (isWritten) {
+        const res = coachState.aiResult;
+        let resultBoxStyle = 'background-color: var(--bg-surface); border: 1.5px solid var(--border-color);';
+        let resultBadge = '';
+
+        if (res) {
+          if (res.status === 'good') {
+            resultBoxStyle = 'background-color: rgba(34, 197, 94, 0.14); border: 2px solid #22c55e;';
+            resultBadge = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">PASSED (+15 PTS)</span>';
+          } else if (res.status === 'caution') {
+            resultBoxStyle = 'background-color: rgba(245, 158, 11, 0.14); border: 2px solid #f59e0b;';
+            resultBadge = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500 text-slate-950">ALMOST THERE</span>';
+          } else {
+            resultBoxStyle = 'background-color: rgba(239, 68, 68, 0.14); border: 2px solid #ef4444;';
+            resultBadge = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-600 text-white">TRY AGAIN</span>';
+          }
+        }
+
+        interactionHtml = `
+          <div class="space-y-3">
+            <label for="coachWrittenInput" class="block text-xs font-extrabold uppercase tracking-wider" style="color: var(--accent-secondary);">
+              ✍️ Write Your Gameplan (What should you do or say?)
+            </label>
+            <textarea
+              id="coachWrittenInput"
+              rows="3"
+              oninput="updateWrittenDraft(this.value)"
+              placeholder="Type your response here in 1–2 sentences..."
+              class="w-full p-3.5 rounded-xl text-sm font-medium focus:outline-none"
+              style="background-color: var(--bg-surface); color: var(--text-primary); border: 1.5px solid var(--border-color);"
+            >${escapeHtml(coachState.writtenDraft || '')}</textarea>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs" style="color: var(--text-secondary);">
+                AI Coach checks if your plan is safe, realistic, and follows the rule.
+              </span>
+              <button type="button" onclick="submitWrittenCoachResponse()"
+                ${coachState.aiChecking ? 'disabled' : ''}
+                class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-white cursor-pointer transition disabled:opacity-60"
+                style="background-color: var(--accent-primary);">
+                ${coachState.aiChecking ? '⏳ Checking Answer...' : '🤖 Check My Answer'}
+              </button>
+            </div>
+          </div>
+
+          ${res ? `
+            <div class="p-4 rounded-xl space-y-2" style="${resultBoxStyle}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-display font-extrabold text-sm sm:text-base">${escapeHtml(res.headline)}</div>
+                ${resultBadge}
+              </div>
+              <p class="text-xs sm:text-sm leading-relaxed">${escapeHtml(res.feedback)}</p>
+              <div class="text-xs pt-1.5 border-t" style="border-color: var(--border-color); color: var(--text-secondary);">
+                <strong>Coach Tip:</strong> ${escapeHtml(res.tip)}
+              </div>
+            </div>
+          ` : ''}
+        `;
+      } else {
+        interactionHtml = `
+          <div class="space-y-2.5">
+            ${scenario.choices.map((choice, idx) => {
+              const isPicked = coachState.selectedChoice === idx;
+              let cardStyle = 'background-color: var(--bg-surface); border: 1.5px solid var(--border-color);';
+              let badge = '';
+
+              if (isPicked) {
+                if (choice.type === 'good') {
+                  cardStyle = 'background-color: rgba(34, 197, 94, 0.14); border: 2px solid #22c55e;';
+                  badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-600 text-white">SMART PLAY (+10 PTS)</span>';
+                } else if (choice.type === 'caution') {
+                  cardStyle = 'background-color: rgba(245, 158, 11, 0.14); border: 2px solid #f59e0b;';
+                  badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500 text-slate-950">PAUSE &amp; CHECK</span>';
+                } else {
+                  cardStyle = 'background-color: rgba(239, 68, 68, 0.14); border: 2px solid #ef4444;';
+                  badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-600 text-white">IMPULSE TRAP</span>';
+                }
+              }
+
+              return `
+                <button type="button" onclick="chooseCoachOption(${idx})"
+                  class="w-full text-left p-3.5 rounded-xl transition cursor-pointer space-y-2"
+                  style="${cardStyle}">
+                  <div class="flex items-start justify-between gap-2">
+                    <span class="text-sm font-bold leading-snug">${escapeHtml(choice.text)}</span>
+                    ${badge}
+                  </div>
+                  ${isPicked ? `
+                    <div class="text-xs leading-relaxed pt-1 border-t" style="border-color: var(--border-color); color: var(--text-secondary);">
+                      ${escapeHtml(choice.outcome)}
+                    </div>
+                  ` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${coachState.selectedChoice !== null ? `
+            <div class="p-3.5 rounded-xl space-y-1.5" style="background-color: var(--bg-surface); border: 1px solid var(--border-color);">
+              <div class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--accent-secondary);">
+                Gameplan Takeaway
+              </div>
+              <p class="text-xs sm:text-sm leading-relaxed">${escapeHtml(scenario.takeaway)}</p>
+              ${scenario.choices[coachState.selectedChoice]?.type !== 'good' ? `
+                <p class="text-xs font-bold pt-1" style="color: var(--accent-warn);">
+                  Try picking the green-light option above to see the best move!
+                </p>
+              ` : ''}
+            </div>
+          ` : ''}
+        `;
+      }
+
+      body.innerHTML = `
+        <div class="p-3.5 sm:p-4 rounded-2xl surface-sub flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--accent-secondary);">
+              3-Second Brake Rule: PAUSE • THINK • PLAY
+            </div>
+            <p class="text-xs sm:text-sm mt-0.5" style="color: var(--text-secondary);">
+              Before grabbing something, touching electronics, or going along with a dare, take 3 slow breaths and check the outcome.
+            </p>
+          </div>
+          <div class="px-3.5 py-2 rounded-xl text-right shrink-0" style="background-color: var(--bg-surface); border: 1px solid var(--border-color);">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider" style="color: var(--text-secondary);">Coach Points</div>
+            <div class="font-display font-extrabold text-lg" style="color: var(--accent-warn);">${state.coachPoints || 0} PTS</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          ${categories.map(cat => {
+            const active = coachState.category === cat;
+            return `
+              <button type="button" onclick="selectCoachCategory('${escapeAttr(cat)}')"
+                class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${active ? 'text-white' : 'surface-sub'}"
+                style="${active ? 'background-color: var(--accent-primary);' : ''}">
+                ${escapeHtml(cat)}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="p-4 sm:p-5 rounded-2xl surface-sub space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide"
+                style="background-color: var(--bg-surface); color: var(--accent-secondary); border: 1px solid var(--border-color);">
+                ${escapeHtml(scenario.category)}
+              </span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wide"
+                style="background-color: var(--bg-surface); color: var(--accent-warn); border: 1px solid var(--border-color);">
+                ${isWritten ? '✍️ Written Check' : '☑️ Multiple Choice'}
+              </span>
+            </div>
+            <span class="text-xs font-bold" style="color: var(--text-secondary);">
+              Scenario #${scenario.id}
+            </span>
+          </div>
+
+          <div>
+            <h4 class="font-display font-extrabold text-lg sm:text-xl">${escapeHtml(scenario.title)}</h4>
+            <p class="text-sm mt-1.5 leading-relaxed">${escapeHtml(scenario.situation)}</p>
+          </div>
+
+          ${interactionHtml}
+        </div>
+      `;
+
+      const scrollBody = document.getElementById('coachScrollBody');
+      if (scrollBody && !coachState.aiChecking) scrollBody.scrollTop = 0;
+    }
+
+    // =========================================================================
+    // HISTORY & SETTINGS MODALS
+    // =========================================================================
+    function openHistoryModal() {
+      const modal = document.getElementById('historyModal');
+      const body = document.getElementById('historyScrollBody');
+      if (!modal || !body) return;
+
+      const todayTasks = state.tasks.filter(t => isTaskScheduledToday(t));
+      const todayDone = todayTasks.filter(t => t.completed);
+
+      let html = `
+        <div class="p-4 rounded-2xl surface-sub space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider" style="color: var(--accent-secondary);">
+              Today In Progress (${getTodayKey()})
+            </span>
+            <span class="font-display font-bold text-sm" style="color: var(--accent-warn);">
+              ${todayDone.length} / ${todayTasks.length} Done
+            </span>
+          </div>
+          <div class="space-y-1.5">
+            ${todayTasks.map(t => `
+              <div class="flex items-center justify-between text-xs py-1 border-b last:border-b-0" style="border-color: var(--border-color);">
+                <span class="${t.completed ? 'font-bold' : 'opacity-70'}">
+                  ${t.completed ? '✅' : '⬜'} ${escapeHtml(t.title)}
+                </span>
+                <span style="color: var(--text-secondary);">
+                  ${t.completed && t.completedAt ? escapeHtml(formatClockTime(t.completedAt)) : 'Pending'}
+                </span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      if (state.history.length === 0) {
+        html += `
+          <div class="p-6 text-center text-xs sm:text-sm" style="color: var(--text-secondary);">
+            Past daily records will appear here automatically after the 11:59 PM nightly reset.
+          </div>
+        `;
+      } else {
+        html += state.history.map(entry => `
+          <div class="p-4 rounded-2xl surface-sub space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-bold text-base">${escapeHtml(entry.date)}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-600 text-white">
+                ${entry.completedCount}/${entry.totalCount} (${entry.percent}%)
+              </span>
+            </div>
+            <div class="space-y-1">
+              ${(entry.tasks || []).map(t => `
+                <div class="flex items-center justify-between text-xs py-1 border-b last:border-b-0" style="border-color: var(--border-color);">
+                  <span>${t.completed ? '✅' : '❌'} ${escapeHtml(t.title)}</span>
+                  <span style="color: var(--text-secondary);">
+                    ${t.completed && t.completedAt ? escapeHtml(formatClockTime(t.completedAt)) : 'Not completed'}
+                  </span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      body.innerHTML = html;
+      modal.classList.remove('hidden');
+    }
+
+    function closeHistoryModal() {
+      document.getElementById('historyModal').classList.add('hidden');
+    }
+
+    function openSettingsModal() {
+      applyThemeUI();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    checkAndRunNightlyReset();
+    renderAll();
+    updateHeaderClock();
+    setInterval(updateHeaderClock, 15000);
+  </script>
+</body>
+</html>
