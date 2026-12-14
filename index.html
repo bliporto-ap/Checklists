@@ -188,112 +188,145 @@
   <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
 
     <!-- Top Header Banner -->
-    <header class="surface-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-      <div class="flex items-center gap-3.5 min-w-0">
-        <!-- Celtics Logo (with clean fallback if offline) -->
-        <div id="celticsLogoWrap" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl p-1.5 flex items-center justify-center shrink-0"
-          style="background: radial-gradient(circle at 30% 30%, #165b33, #072212); border: 2px solid #ba9653;">
-          <img
-            id="celticsHeaderLogo"
-            src="https://thumb.wikimedia.org/wikipedia/en/thumb/8/8f/Boston_Celtics.svg/1280px-Boston_Celtics.svg.png"
-            alt="Boston Celtics Logo"
-            class="w-full h-full object-contain"
-            onerror="handleLogoFallback(this)"
-          />
+    <header class="surface-card p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <!-- Celtics Logo (with clean fallback if offline) -->
+          <div id="celticsLogoWrap" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl p-1.5 flex items-center justify-center shrink-0"
+            style="background: radial-gradient(circle at 30% 30%, #165b33, #072212); border: 2px solid #ba9653;">
+            <img
+              id="celticsHeaderLogo"
+              src="https://thumb.wikimedia.org/wikipedia/en/thumb/8/8f/Boston_Celtics.svg/1280px-Boston_Celtics.svg.png"
+              alt="Boston Celtics Logo"
+              class="w-full h-full object-contain"
+              onerror="handleLogoFallback(this)"
+            />
+          </div>
+
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 id="appMainTitle" class="font-display font-bold text-2xl sm:text-3xl tracking-wide uppercase truncate">
+                Colby's Gameplan
+              </h1>
+              <span id="liveClockPill" class="px-2.5 py-0.5 rounded-full text-xs font-bold surface-sub"></span>
+            </div>
+            <p id="appSubtitle" class="text-xs sm:text-sm mt-0.5" style="color: var(--text-secondary);">
+              Daily routines, step-by-step sub-tasks, timers &amp; decision practice • Auto-resets at 11:59 PM
+            </p>
+          </div>
         </div>
 
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-2">
-            <h1 id="appMainTitle" class="font-display font-bold text-2xl sm:text-3xl tracking-wide uppercase truncate">
-              Colby's Gameplan
-            </h1>
-            <span id="liveClockPill" class="px-2.5 py-0.5 rounded-full text-xs font-bold surface-sub"></span>
-          </div>
-          <p id="appSubtitle" class="text-xs sm:text-sm mt-0.5" style="color: var(--text-secondary);">
-            Daily routines, step-by-step sub-tasks, timers &amp; decision practice • Auto-resets at 11:59 PM
-          </p>
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <button type="button" onclick="openDecisionCoach()"
+            class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5 shadow cursor-pointer transition hover:brightness-110"
+            style="background-color: var(--accent-primary); border: 1px solid rgba(255,255,255,0.18);">
+            <span>🧠</span>
+            <span>Decision Coach</span>
+          </button>
+
+          <button type="button" onclick="openTaskModal()"
+            class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-950 flex items-center gap-1.5 shadow cursor-pointer transition hover:brightness-105"
+            style="background-color: #facc15;">
+            <span>＋</span>
+            <span>Add Task</span>
+          </button>
+
+          <button type="button" onclick="openHistoryModal()"
+            class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold surface-sub flex items-center gap-1.5 cursor-pointer transition hover:opacity-90">
+            <span>📊</span>
+            <span>History</span>
+          </button>
+
+          <button type="button" onclick="openSettingsModal()"
+            class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold surface-sub flex items-center gap-1.5 cursor-pointer transition hover:opacity-90">
+            <span>⚙️</span>
+            <span>Settings</span>
+          </button>
         </div>
       </div>
 
-      <!-- Action Buttons -->
-      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
-        <button type="button" onclick="openDecisionCoach()"
-          class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white flex items-center gap-1.5 shadow cursor-pointer transition hover:brightness-110"
-          style="background-color: var(--accent-primary); border: 1px solid rgba(255,255,255,0.18);">
-          <span>🧠</span>
-          <span>Decision Coach</span>
-        </button>
+      <!-- Compact Scoreboard Strip Inside Top Banner -->
+      <div class="pt-3 border-t flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-color);">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 flex-1 min-w-0">
+          <span id="compactScoreboardLabel" class="font-display font-bold text-xs sm:text-sm uppercase tracking-wider" style="color: var(--accent-secondary);">
+            🏀 SCOREBOARD
+          </span>
 
-        <button type="button" onclick="openTaskModal()"
-          class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-950 flex items-center gap-1.5 shadow cursor-pointer transition hover:brightness-105"
-          style="background-color: #facc15;">
-          <span>＋</span>
-          <span>Add Task</span>
-        </button>
+          <div class="led-readout px-2.5 py-1 rounded-lg text-xs sm:text-sm font-bold flex items-center gap-2">
+            <span id="compactLedDone">0 / 0</span>
+            <span class="opacity-50">•</span>
+            <span id="compactLedPercent">0%</span>
+            <span class="opacity-50 hidden sm:inline">•</span>
+            <span id="compactLedActiveBlock" class="hidden sm:inline text-amber-200">Q1 • MORN</span>
+          </div>
 
-        <button type="button" onclick="openHistoryModal()"
-          class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold surface-sub flex items-center gap-1.5 cursor-pointer transition hover:opacity-90">
-          <span>📊</span>
-          <span>History</span>
-        </button>
+          <div class="w-24 sm:w-36 h-2.5 rounded-full bg-black/45 overflow-hidden border border-amber-400/30 shrink-0">
+            <div id="compactProgressBar" class="h-full transition-all duration-300 rounded-full"
+              style="width: 0%; background: linear-gradient(90deg, #16a34a, #facc15);"></div>
+          </div>
+        </div>
 
-        <button type="button" onclick="openSettingsModal()"
-          class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold surface-sub flex items-center gap-1.5 cursor-pointer transition hover:opacity-90">
-          <span>⚙️</span>
-          <span>Settings</span>
+        <button type="button" id="toggleScoreboardBtn" onclick="toggleScoreboardExpanded()"
+          aria-expanded="false"
+          class="px-3 py-1.5 rounded-xl text-xs font-extrabold surface-sub flex items-center gap-1.5 cursor-pointer transition hover:opacity-90 shrink-0">
+          <span id="toggleScoreboardBtnText">Expand Scoreboard</span>
+          <span id="toggleScoreboardBtnIcon">▾</span>
         </button>
+      </div>
+
+      <!-- Expandable Full Scoreboard Panel -->
+      <div id="scoreboardExpandablePanel" class="hidden pt-1">
+        <section id="scoreboardSection" class="scoreboard-bezel rounded-2xl p-4 sm:p-5 text-white">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-amber-400/25">
+            <div class="flex items-center gap-3">
+              <img
+                id="scoreboardCrestImg"
+                src="https://thumb.wikimedia.org/wikipedia/en/thumb/8/8f/Boston_Celtics.svg/1280px-Boston_Celtics.svg.png"
+                alt="Celtics Crest"
+                class="w-11 h-11 object-contain rounded-lg bg-emerald-950/80 p-1 border border-amber-400/40"
+                onerror="handleLogoFallback(this)"
+              />
+              <div>
+                <div class="text-[11px] font-extrabold tracking-[0.2em] uppercase text-amber-300/90">
+                  LIVE DAILY TRACKER
+                </div>
+                <h2 id="scoreboardTitle" class="font-display font-bold text-xl sm:text-2xl tracking-wider uppercase">
+                  SCOREBOARD
+                </h2>
+              </div>
+            </div>
+
+            <!-- Digital LED Readouts -->
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+              <div class="led-readout rounded-xl px-3 py-2 text-center">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200/80">DONE</div>
+                <div id="ledCompletedCount" class="text-lg sm:text-2xl font-bold leading-tight">0 / 0</div>
+              </div>
+              <div class="led-readout rounded-xl px-3 py-2 text-center">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200/80">COMPLETION</div>
+                <div id="ledPercent" class="text-lg sm:text-2xl font-bold leading-tight">0%</div>
+              </div>
+              <div class="led-readout rounded-xl px-3 py-2 text-center">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200/80">ACTIVE BLOCK</div>
+                <div id="ledActiveBlock" class="text-sm sm:text-base font-bold leading-tight pt-1 truncate">MORNING</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Overall Progress Bar -->
+          <div class="mt-4">
+            <div class="w-full h-3.5 rounded-full bg-black/55 overflow-hidden border border-amber-400/30">
+              <div id="overallProgressBar" class="h-full transition-all duration-300 rounded-full"
+                style="width: 0%; background: linear-gradient(90deg, #16a34a, #facc15);"></div>
+            </div>
+          </div>
+
+          <!-- 5 Parts of the Day Progress Cards -->
+          <div id="blockProgressGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3 mt-4"></div>
+        </section>
       </div>
     </header>
-
-    <!-- Scoreboard / Daily Progress Section -->
-    <section id="scoreboardSection" class="scoreboard-bezel rounded-3xl p-4 sm:p-6 text-white">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-amber-400/25">
-        <div class="flex items-center gap-3">
-          <img
-            id="scoreboardCrestImg"
-            src="https://thumb.wikimedia.org/wikipedia/en/thumb/8/8f/Boston_Celtics.svg/1280px-Boston_Celtics.svg.png"
-            alt="Celtics Crest"
-            class="w-11 h-11 object-contain rounded-lg bg-emerald-950/80 p-1 border border-amber-400/40"
-            onerror="handleLogoFallback(this)"
-          />
-          <div>
-            <div class="text-[11px] font-extrabold tracking-[0.2em] uppercase text-amber-300/90">
-              LIVE DAILY TRACKER
-            </div>
-            <h2 id="scoreboardTitle" class="font-display font-bold text-xl sm:text-2xl tracking-wider uppercase">
-              SCOREBOARD
-            </h2>
-          </div>
-        </div>
-
-        <!-- Digital LED Readouts -->
-        <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
-          <div class="led-readout rounded-xl px-3 py-2 text-center">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200/80">DONE</div>
-            <div id="ledCompletedCount" class="text-lg sm:text-2xl font-bold leading-tight">0 / 0</div>
-          </div>
-          <div class="led-readout rounded-xl px-3 py-2 text-center">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200/80">COMPLETION</div>
-            <div id="ledPercent" class="text-lg sm:text-2xl font-bold leading-tight">0%</div>
-          </div>
-          <div class="led-readout rounded-xl px-3 py-2 text-center">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-200/80">ACTIVE BLOCK</div>
-            <div id="ledActiveBlock" class="text-sm sm:text-base font-bold leading-tight pt-1 truncate">MORNING</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Overall Progress Bar -->
-      <div class="mt-4">
-        <div class="w-full h-3.5 rounded-full bg-black/55 overflow-hidden border border-amber-400/30">
-          <div id="overallProgressBar" class="h-full transition-all duration-300 rounded-full"
-            style="width: 0%; background: linear-gradient(90deg, #16a34a, #facc15);"></div>
-        </div>
-      </div>
-
-      <!-- 5 Parts of the Day Progress Cards -->
-      <div id="blockProgressGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3 mt-4"></div>
-    </section>
 
     <!-- Routine Block Selector & Filter Bar -->
     <section class="surface-card p-3.5 sm:p-4 space-y-3.5">
@@ -928,6 +961,7 @@
       const today = getTodayKey();
       const defaultState = {
         theme: 'celtics',
+        scoreboardExpanded: false,
         selectedBlock: getCurrentRoutineBlockId(),
         viewMode: 'today',
         lastResetDate: today,
@@ -1135,6 +1169,11 @@
         scoreboardTitle.textContent = theme === 'celtics' ? 'SCOREBOARD' : 'DAILY PROGRESS';
       }
 
+      const compactLabel = document.getElementById('compactScoreboardLabel');
+      if (compactLabel) {
+        compactLabel.textContent = theme === 'celtics' ? '🏀 SCOREBOARD' : '📊 PROGRESS';
+      }
+
       const btnCeltics = document.getElementById('themeBtnCeltics');
       const btnClean = document.getElementById('themeBtnClean');
       if (btnCeltics && btnClean) {
@@ -1159,11 +1198,49 @@
     // =========================================================================
     // SCOREBOARD, TABS & TASK RENDERING
     // =========================================================================
+    function toggleScoreboardExpanded() {
+      state.scoreboardExpanded = !state.scoreboardExpanded;
+      saveState();
+      renderScoreboard();
+    }
+
     function renderScoreboard() {
       const todayTasks = state.tasks.filter(t => isTaskScheduledToday(t));
       const doneCount = todayTasks.filter(t => t.completed).length;
       const totalCount = todayTasks.length;
       const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+      const activeBlkId = getCurrentRoutineBlockId();
+      const activeBlkObj = ROUTINE_BLOCKS.find(b => b.id === activeBlkId) || ROUTINE_BLOCKS[0];
+
+      // Update compact scoreboard bar inside top header
+      const compactDone = document.getElementById('compactLedDone');
+      const compactPct = document.getElementById('compactLedPercent');
+      const compactActive = document.getElementById('compactLedActiveBlock');
+      const compactBar = document.getElementById('compactProgressBar');
+      const expandPanel = document.getElementById('scoreboardExpandablePanel');
+      const toggleBtn = document.getElementById('toggleScoreboardBtn');
+      const toggleBtnText = document.getElementById('toggleScoreboardBtnText');
+      const toggleBtnIcon = document.getElementById('toggleScoreboardBtnIcon');
+
+      if (compactDone) compactDone.textContent = `${doneCount} / ${totalCount}`;
+      if (compactPct) compactPct.textContent = `${pct}%`;
+      if (compactActive) compactActive.textContent = activeBlkObj.shortLed;
+      if (compactBar) compactBar.style.width = `${pct}%`;
+
+      const isExpanded = !!state.scoreboardExpanded;
+      if (expandPanel) {
+        expandPanel.classList.toggle('hidden', !isExpanded);
+      }
+      if (toggleBtn) {
+        toggleBtn.setAttribute('aria-expanded', String(isExpanded));
+      }
+      if (toggleBtnText) {
+        toggleBtnText.textContent = isExpanded ? 'Collapse Scoreboard' : 'Expand Scoreboard';
+      }
+      if (toggleBtnIcon) {
+        toggleBtnIcon.textContent = isExpanded ? '▴' : '▾';
+      }
 
       const ledDone = document.getElementById('ledCompletedCount');
       const ledPct = document.getElementById('ledPercent');
@@ -1173,9 +1250,6 @@
       if (ledDone) ledDone.textContent = `${doneCount} / ${totalCount}`;
       if (ledPct) ledPct.textContent = `${pct}%`;
       if (bar) bar.style.width = `${pct}%`;
-
-      const activeBlkId = getCurrentRoutineBlockId();
-      const activeBlkObj = ROUTINE_BLOCKS.find(b => b.id === activeBlkId) || ROUTINE_BLOCKS[0];
       if (ledActive) ledActive.textContent = activeBlkObj.shortLed;
 
       const grid = document.getElementById('blockProgressGrid');
